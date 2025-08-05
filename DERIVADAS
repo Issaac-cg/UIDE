@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Calculadora de Derivadas - Forma Larga y Corta</title>
+<!-- TailwindCSS desde CDN -->
+<script src="https://cdn.tailwindcss.com"></script>
+<!-- MathJax para fórmulas -->
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<!-- Math.js para cálculo simbólico -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.8.0/math.min.js"></script>
+</head>
+<body class="bg-gray-100 min-h-screen flex flex-col items-center p-6">
+  <header class="mb-6 text-center">
+    <h1 class="text-3xl font-bold text-gray-800 mb-2">Calculadora de Derivadas</h1>
+    <p class="text-gray-600 max-w-xl">Introduce la función y variable para ver la derivada <br/>en forma larga (paso a paso) y corta (resultado directo).</p>
+  </header>
+
+  <main class="bg-white rounded-lg shadow-md p-6 w-full max-w-4xl">
+    <form id="derivForm" class="space-y-4">
+      <div>
+        <label for="expr" class="block font-semibold text-gray-700 mb-1">Función f(x):</label>
+        <input type="text" id="expr" placeholder="Ejemplo: x^3 + 2*x" class="w-full border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" required/>
+      </div>
+
+      <div>
+        <label for="variable" class="block font-semibold text-gray-700 mb-1">Variable:</label>
+        <input type="text" id="variable" placeholder="Ejemplo: x" class="w-20 border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" required/>
+      </div>
+
+      <button type="submit" class="bg-indigo-600 text-white font-bold py-2 px-6 rounded hover:bg-indigo-700 transition">Calcular Derivada</button>
+    </form>
+
+    <section class="mt-8 space-y-6">
+      <div>
+        <h2 class="text-2xl font-semibold text-gray-800 mb-2">Derivada (Forma Corta)</h2>
+        <p id="resultShort" class="text-lg text-indigo-700"></p>
+      </div>
+      <div>
+        <h2 class="text-2xl font-semibold text-gray-800 mb-2">Derivada (Forma Larga - Paso a Paso)</h2>
+        <div id="resultLong" class="prose max-w-none text-gray-700"></div>
+      </div>
+    </section>
+  </main>
+
+<script>
+// Función para derivar usando math.js y mostrar resultado
+document.getElementById('derivForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const exprInput = document.getElementById('expr').value;
+  const variable = document.getElementById('variable').value;
+
+  try {
+    // Parsear la expresión
+    const expr = math.parse(exprInput);
+
+    // Derivada corta
+    const deriv = math.derivative(expr, variable);
+
+    // Mostrar la forma corta usando LaTeX para MathJax
+    document.getElementById('resultShort').textContent = '';
+    document.getElementById('resultShort').textContent = '\\(' + deriv.toTex() + '\\)';
+
+    // Mostrar forma larga (pasos) aproximada
+    // Math.js no provee paso a paso, hacemos una explicación genérica
+    let pasos = `<p>Derivamos la función \\(f(${variable}) = ${expr.toTex()}\\) respecto a \\(${variable}\\):</p>`;
+    pasos += `<ol class="list-decimal ml-6">`;
+
+    // Para cada término, mostrar regla aplicada (simplificado)
+    const terms = expr.args ? expr.args : [expr];
+    terms.forEach((term, i) => {
+      const derTerm = math.derivative(term, variable);
+      pasos += `<li>Derivada de \\(${term.toTex()}\\) es \\(${derTerm.toTex()}\\)</li>`;
+    });
+
+    pasos += `</ol>`;
+
+    pasos += `<p><strong>Resultado final:</strong> \\(${deriv.toTex()}\\)</p>`;
+
+    document.getElementById('resultLong').innerHTML = pasos;
+
+    // Actualizar MathJax para renderizar las fórmulas
+    MathJax.typesetPromise();
+
+  } catch (err) {
+    document.getElementById('resultShort').textContent = 'Error: función inválida.';
+    document.getElementById('resultLong').textContent = '';
+  }
+});
+</script>
+</body>
+</html>
